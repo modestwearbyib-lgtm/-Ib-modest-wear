@@ -14,8 +14,37 @@ import {
   writeBatch,
   Timestamp,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import {
+  ref,
+  uploadBytes,
+  getDownloadURL,
+  deleteObject,
+} from "firebase/storage";
+import { db, storage } from "./firebase";
 import { Product, Category, Order, Customer } from "./types";
+
+// ============================================
+// IMAGE UPLOAD (Firebase Storage)
+// ============================================
+
+export async function uploadProductImage(file: File): Promise<string> {
+  const timestamp = Date.now();
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = `products/${timestamp}_${safeName}`;
+  const storageRef = ref(storage, path);
+  await uploadBytes(storageRef, file);
+  return getDownloadURL(storageRef);
+}
+
+export async function deleteProductImage(imageUrl: string): Promise<void> {
+  try {
+    const storageRef = ref(storage, imageUrl);
+    await deleteObject(storageRef);
+  } catch {
+    // Image may already be deleted or URL might be external – ignore
+    console.warn("Could not delete image:", imageUrl);
+  }
+}
 
 // Helper: remove undefined values (Firestore rejects them)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

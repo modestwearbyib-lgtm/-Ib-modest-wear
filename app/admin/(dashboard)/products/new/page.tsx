@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { FiSave, FiChevronLeft, FiPlus, FiX } from "react-icons/fi";
-import { addProduct, onCategoriesSnapshot } from "@/lib/firebase-service";
+import { FiSave, FiChevronLeft, FiPlus, FiX, FiUpload, FiLoader } from "react-icons/fi";
+import { addProduct, onCategoriesSnapshot, uploadProductImage } from "@/lib/firebase-service";
 import { Category } from "@/lib/types";
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -34,6 +34,28 @@ export default function NewProductPage() {
 
   const [newSize, setNewSize] = useState("");
   const [newColor, setNewColor] = useState("");
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setImageFiles((prev) => [...prev, ...files]);
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreviews((prev) => [...prev, reader.result as string]);
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
+  };
+
+  const handleRemoveImage = (index: number) => {
+    setImageFiles((prev) => prev.filter((_, i) => i !== index));
+    setImagePreviews((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const handleAddSize = () => {
     if (newSize.trim() && !form.sizes.includes(newSize.trim())) {
@@ -74,16 +96,28 @@ export default function NewProductPage() {
       return;
     }
 
+    if (imageFiles.length === 0) {
+      toast.error("Please upload at least one product image");
+      return;
+    }
+
     setSaving(true);
 
     try {
+      // Upload all images to Firebase Storage
+      setUploading(true);
+      const imageUrls = await Promise.all(
+        imageFiles.map((file) => uploadProductImage(file))
+      );
+      setUploading(false);
+
       await addProduct({
         name: form.name,
         price: parseFloat(form.price),
         ...(form.originalPrice ? { originalPrice: parseFloat(form.originalPrice) } : {}),
         description: form.description,
         category: form.category,
-        images: ["https://images.unsplash.com/photo-1590073242678-70ee3fc28e8e?w=600&h=700&fit=crop"],
+        images: imageUrls,
         sizes: form.sizes,
         colors: form.colors,
         inStock: form.inStock,
@@ -172,6 +206,49 @@ export default function NewProductPage() {
               ))}
             </select>
           </div>
+        </div>
+
+        {/* Product Images */}
+        <div className="bg-white rounded-xl p-6 border border-stone-200 space-y-4">
+          <h2 className="text-sm font-semibold text-stone-900 uppercase tracking-wider">
+            Product Images <span className="text-red-500">*</span>
+          </h2>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {imagePreviews.map((preview, index) => (
+              <div key={index} className="relative group aspect-[3/4] rounded-lg overflow-hidden border border-stone-200">
+                <img src={preview} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveImage(index)}
+                  className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <FiX size={14} />
+                </button>
+                {index === 0 && (
+                  <span className="absolute bottom-2 left-2 text-[10px] font-semibold uppercase bg-amber-700 text-white px-2 py-0.5 rounded">
+                    Main
+                  </span>
+                )}
+              </div>
+            ))}
+
+            <label className="flex flex-col items-center justify-center aspect-[3/4] rounded-lg border-2 border-dashed border-stone-300 hover:border-amber-600 cursor-pointer transition-colors bg-stone-50 hover:bg-amber-50">
+              <FiUpload size={24} className="text-stone-400 mb-2" />
+              <span className="text-xs text-stone-500 text-center px-2">Click to upload images</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleImageSelect}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          <p className="text-xs text-stone-400">
+            Upload product images. The first image will be the main display image. Recommended: 600x700px or similar aspect ratio.
+          </p>
         </div>
 
         {/* Pricing */}
@@ -351,7 +428,7 @@ export default function NewProductPage() {
             className="inline-flex items-center gap-2 bg-amber-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
           >
             <FiSave size={16} />
-            {saving ? "Saving..." : "Create Product"}
+            {uploading ? "Uploading Images..." : saving ? "Saving..." : "Create Product"}
           </button>
           <Link
             href="/admin/products"
