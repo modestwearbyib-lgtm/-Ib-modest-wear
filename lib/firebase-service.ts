@@ -14,34 +14,37 @@ import {
   writeBatch,
   Timestamp,
 } from "firebase/firestore";
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject,
-} from "firebase/storage";
-import { db, storage } from "./firebase";
+import { db } from "./firebase";
 import { Product, Category, Order, Customer } from "./types";
 
 // ============================================
-// IMAGE UPLOAD (Firebase Storage)
+// IMAGE UPLOAD (Cloudinary via /api/upload)
 // ============================================
 
 export async function uploadProductImage(file: File): Promise<string> {
-  const timestamp = Date.now();
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const path = `products/${timestamp}_${safeName}`;
-  const storageRef = ref(storage, path);
-  await uploadBytes(storageRef, file);
-  return getDownloadURL(storageRef);
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: "Upload failed" }));
+    throw new Error(err.error || "Image upload failed");
+  }
+
+  const data = await res.json();
+  return data.url;
 }
 
 export async function deleteProductImage(imageUrl: string): Promise<void> {
   try {
-    const storageRef = ref(storage, imageUrl);
-    await deleteObject(storageRef);
+    await fetch(`/api/upload?url=${encodeURIComponent(imageUrl)}`, {
+      method: "DELETE",
+    });
   } catch {
-    // Image may already be deleted or URL might be external – ignore
     console.warn("Could not delete image:", imageUrl);
   }
 }
