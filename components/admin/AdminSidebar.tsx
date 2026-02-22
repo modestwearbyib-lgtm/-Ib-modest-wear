@@ -13,12 +13,14 @@ import {
   FiMenu,
   FiX,
   FiChevronLeft,
+  FiLayers,
 } from "react-icons/fi";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
 const sidebarLinks = [
   { href: "/admin", label: "Dashboard", icon: FiGrid },
   { href: "/admin/products", label: "Products", icon: FiPackage },
+  { href: "/admin/categories", label: "Categories", icon: FiLayers },
   { href: "/admin/orders", label: "Orders", icon: FiShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: FiUsers },
   { href: "/admin/settings", label: "Settings", icon: FiSettings },

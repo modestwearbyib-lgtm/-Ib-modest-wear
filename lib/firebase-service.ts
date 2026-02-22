@@ -174,6 +174,19 @@ export async function addCategory(
   return docRef.id;
 }
 
+export async function updateCategory(
+  id: string,
+  data: Partial<Omit<Category, "id">>
+): Promise<void> {
+  const docRef = doc(db, "categories", id);
+  await updateDoc(docRef, stripUndefined(data));
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  const docRef = doc(db, "categories", id);
+  await deleteDoc(docRef);
+}
+
 // ============================================
 // ORDERS
 // ============================================
