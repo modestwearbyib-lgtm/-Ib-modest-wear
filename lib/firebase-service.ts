@@ -228,6 +228,11 @@ export async function updateOrderPaymentStatus(
   await updateDoc(docRef, { paymentStatus });
 }
 
+export async function deleteOrder(orderId: string): Promise<void> {
+  const docRef = doc(db, "orders", orderId);
+  await deleteDoc(docRef);
+}
+
 export function onOrdersSnapshot(
   callback: (orders: Order[]) => void
 ): () => void {
@@ -317,6 +322,11 @@ export function onCustomersSnapshot(
 export async function getAllCustomers(): Promise<Customer[]> {
   const snap = await getDocs(customersCol);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Customer);
+}
+
+export async function deleteCustomer(customerId: string): Promise<void> {
+  const docRef = doc(db, "customers", customerId);
+  await deleteDoc(docRef);
 }
 
 // ============================================

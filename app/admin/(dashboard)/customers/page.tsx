@@ -10,9 +10,11 @@ import {
   FiShoppingBag,
   FiDollarSign,
   FiLoader,
+  FiTrash2,
 } from "react-icons/fi";
-import { onCustomersSnapshot } from "@/lib/firebase-service";
+import { onCustomersSnapshot, deleteCustomer } from "@/lib/firebase-service";
 import { Customer } from "@/lib/types";
+import toast from "react-hot-toast";
 
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -135,6 +137,25 @@ export default function AdminCustomersPage() {
                   </p>
                 </div>
               </div>
+            </div>
+
+            {/* Delete */}
+            <div className="mt-3 pt-3 border-t border-stone-100">
+              <button
+                onClick={async () => {
+                  if (!confirm(`Delete customer "${customer.name}"?`)) return;
+                  try {
+                    await deleteCustomer(customer.id);
+                    toast.success("Customer deleted");
+                  } catch {
+                    toast.error("Failed to delete customer");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 text-xs text-red-500 hover:text-red-700 transition-colors"
+              >
+                <FiTrash2 size={12} />
+                Delete Customer
+              </button>
             </div>
           </motion.div>
         ))}

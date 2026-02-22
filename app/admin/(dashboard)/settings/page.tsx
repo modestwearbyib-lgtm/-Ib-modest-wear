@@ -8,15 +8,11 @@ import {
   updateStoreSettings,
   StoreSettings,
   defaultSettings,
-  seedDatabase,
-  createAdminAccount,
 } from "@/lib/firebase-service";
-import { products as seedProducts, categories as seedCategories } from "@/lib/data";
 import toast from "react-hot-toast";
 
 export default function AdminSettingsPage() {
   const [saving, setSaving] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<StoreSettings>(defaultSettings);
 
@@ -37,24 +33,6 @@ export default function AdminSettingsPage() {
       toast.error("Failed to save settings");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleSeedData = async () => {
-    setSeeding(true);
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const productsWithoutId = seedProducts.map(({ id, ...rest }) => rest);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const categoriesWithoutId = seedCategories.map(({ id, ...rest }) => rest);
-      await seedDatabase(productsWithoutId, categoriesWithoutId);
-      // Create default admin account
-      await createAdminAccount("admin@ibmodest.com", "admin123");
-      toast.success("Sample data & admin account seeded successfully!");
-    } catch {
-      toast.error("Failed to seed data");
-    } finally {
-      setSeeding(false);
     }
   };
 
@@ -256,30 +234,6 @@ export default function AdminSettingsPage() {
           {saving ? "Saving..." : "Save Settings"}
         </button>
       </motion.form>
-
-      {/* Seed Data Section */}
-      <div className="mt-8 bg-stone-50 rounded-xl p-6 border border-stone-200">
-        <h2 className="text-sm font-semibold text-stone-900 uppercase tracking-wider mb-2">
-          Database Seed
-        </h2>
-        <p className="text-xs text-stone-500 mb-4">
-          Populate your Firebase database with sample products, categories, and a default admin account (admin@ibmodest.com / admin123). Only use this once when setting up the store for the first time.
-        </p>
-        <button
-          onClick={handleSeedData}
-          disabled={seeding}
-          className="inline-flex items-center gap-2 bg-stone-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-stone-800 transition-colors disabled:opacity-50"
-        >
-          {seeding ? (
-            <>
-              <FiLoader size={14} className="animate-spin" />
-              Seeding...
-            </>
-          ) : (
-            "Seed Sample Data"
-          )}
-        </button>
-      </div>
     </div>
   );
 }

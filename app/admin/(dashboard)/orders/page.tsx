@@ -9,8 +9,9 @@ import {
   FiChevronDown,
   FiChevronUp,
   FiLoader,
+  FiTrash2,
 } from "react-icons/fi";
-import { onOrdersSnapshot, updateOrderStatus as updateOrderStatusFB } from "@/lib/firebase-service";
+import { onOrdersSnapshot, updateOrderStatus as updateOrderStatusFB, deleteOrder } from "@/lib/firebase-service";
 import { Order } from "@/lib/types";
 import toast from "react-hot-toast";
 
@@ -255,33 +256,50 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* Status Actions */}
-                <div className="mt-4 pt-4 border-t border-stone-200">
-                  <span className="text-stone-500 text-xs uppercase tracking-wider">
-                    Update Status
-                  </span>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {(
-                      [
-                        "pending",
-                        "processing",
-                        "shipped",
-                        "delivered",
-                        "cancelled",
-                      ] as Order["status"][]
-                    ).map((status) => (
-                      <button
-                        key={status}
-                        onClick={() => updateOrderStatus(order.id, status)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
-                          order.status === status
-                            ? "bg-amber-700 text-white"
-                            : "bg-white border border-stone-200 text-stone-600 hover:border-amber-600 hover:text-amber-700"
-                        }`}
-                      >
-                        {status}
-                      </button>
-                    ))}
+                <div className="mt-4 pt-4 border-t border-stone-200 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                  <div>
+                    <span className="text-stone-500 text-xs uppercase tracking-wider">
+                      Update Status
+                    </span>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {(
+                        [
+                          "pending",
+                          "processing",
+                          "shipped",
+                          "delivered",
+                          "cancelled",
+                        ] as Order["status"][]
+                      ).map((status) => (
+                        <button
+                          key={status}
+                          onClick={() => updateOrderStatus(order.id, status)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
+                            order.status === status
+                              ? "bg-amber-700 text-white"
+                              : "bg-white border border-stone-200 text-stone-600 hover:border-amber-600 hover:text-amber-700"
+                          }`}
+                        >
+                          {status}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+                  <button
+                    onClick={async () => {
+                      if (!confirm("Are you sure you want to delete this order?")) return;
+                      try {
+                        await deleteOrder(order.id);
+                        toast.success("Order deleted");
+                      } catch {
+                        toast.error("Failed to delete order");
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 bg-red-50 border border-red-200 hover:bg-red-100 transition-colors"
+                  >
+                    <FiTrash2 size={13} />
+                    Delete Order
+                  </button>
                 </div>
               </div>
             )}
