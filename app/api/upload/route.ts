@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "crypto";
+
+function sha1(input: string): string {
+  return createHash("sha1").update(input).digest("hex");
+}
 
 /**
  * POST /api/upload
@@ -34,13 +39,7 @@ export async function POST(req: NextRequest) {
     // Generate signature: "folder=ib-modest-wear&timestamp=<ts><apiSecret>"
     const folder = "ib-modest-wear";
     const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
-    const signatureBuffer = await crypto.subtle.digest(
-      "SHA-1",
-      new TextEncoder().encode(signaturePayload)
-    );
-    const signature = Array.from(new Uint8Array(signatureBuffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+    const signature = sha1(signaturePayload);
 
     const uploadForm = new FormData();
     uploadForm.append("file", file);
@@ -108,13 +107,7 @@ export async function DELETE(req: NextRequest) {
 
     const timestamp = Math.round(Date.now() / 1000).toString();
     const signaturePayload = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
-    const signatureBuffer = await crypto.subtle.digest(
-      "SHA-1",
-      new TextEncoder().encode(signaturePayload)
-    );
-    const signature = Array.from(new Uint8Array(signatureBuffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+    const signature = sha1(signaturePayload);
 
     const deleteForm = new FormData();
     deleteForm.append("public_id", publicId);
