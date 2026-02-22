@@ -17,21 +17,7 @@
 5. You'll see your Firebase config — **copy these values**:
 
 ```javascript
-const firebaseConfig = {
 
-  apiKey: "",
-
-  authDomain: "",
-
-  projectId: "",
-
-  storageBucket: "",
-
-  messagingSenderId: "",
-
-  appId: ""
-
-};
 
 ```
 
