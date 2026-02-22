@@ -19,17 +19,17 @@
 ```javascript
 const firebaseConfig = {
 
-  apiKey: "AIzaSyAUTjQRSRujC8iatZyBAtjrVa-dVCWQh2M",
+  apiKey: "",
 
-  authDomain: "ib-modest-wear.firebaseapp.com",
+  authDomain: "",
 
-  projectId: "ib-modest-wear",
+  projectId: "",
 
-  storageBucket: "ib-modest-wear.firebasestorage.app",
+  storageBucket: "",
 
-  messagingSenderId: "682838651428",
+  messagingSenderId: "",
 
-  appId: "1:682838651428:web:12a2be573068a25a205eb1"
+  appId: ""
 
 };
 
