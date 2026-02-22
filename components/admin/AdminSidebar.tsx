@@ -39,8 +39,16 @@ export default function AdminSidebar() {
       {/* Logo */}
       <div className="p-6 border-b border-stone-800">
         <Link href="/admin" className="flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.jpg"
+            alt="IB Modest Wear"
+            width={32}
+            height={32}
+            className="rounded-full object-cover"
+          />
           <span className="text-xl font-serif font-bold text-white tracking-tight">
-            IB <span className="text-amber-500">Admin</span>
+            Modest <span className="text-amber-500">Admin</span>
           </span>
         </Link>
         <Link

@@ -17,6 +17,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "IB Modest Wear | Elegant Modest Fashion",
+  icons: {
+    icon: "/logo.jpg",
+  },
   description:
     "Discover premium hijabs, abayas, and modest dresses. Curated modest fashion for the modern woman — quality, comfort, and timeless style.",
   keywords: ["modest fashion", "hijab", "abaya", "modest dresses", "Islamic fashion", "modest wear"],

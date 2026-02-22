@@ -15,9 +15,19 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
-            <h3 className="text-2xl font-serif font-bold text-white tracking-tight">
-              IB <span className="text-amber-500">Modest</span>
-            </h3>
+            <div className="flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.jpg"
+                alt="IB Modest Wear"
+                width={36}
+                height={36}
+                className="rounded-full object-cover"
+              />
+              <h3 className="text-2xl font-serif font-bold text-white tracking-tight">
+                Modest <span className="text-amber-500">Wear</span>
+              </h3>
+            </div>
             <p className="text-sm leading-relaxed text-stone-400">
               Curating elegant modest fashion for the modern woman. Quality,
               comfort, and style — all in one place.

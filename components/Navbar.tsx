@@ -24,8 +24,16 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl font-serif font-bold text-stone-900 tracking-tight">
-              IB <span className="text-amber-700">Modest</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.jpg"
+              alt="IB Modest Wear"
+              width={40}
+              height={40}
+              className="rounded-full object-cover"
+            />
+            <span className="text-xl font-serif font-bold text-stone-900 tracking-tight">
+              Modest <span className="text-amber-700">Wear</span>
             </span>
           </Link>
 
